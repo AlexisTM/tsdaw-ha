@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TECO TSDAW Astro Time Switch",
+        "description": "Enter the IP address or hostname of the TSDAW on your network.",
+        "data": {
+          "host": "Host"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the device",
+      "not_tsdaw": "The device responded but does not look like a TSDAW"
+    },
+    "abort": {
+      "already_configured": "Device is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Manual override behavior",
+        "data": {
+          "override_mode": "Override mode"
+        },
+        "data_description": {
+          "override_mode": "Temporary: the device's astro/auto program may change the relay again later. Permanent: switching from Home Assistant sticks until the override is cleared on the device."
+        }
+      }
+    }
+  },
+  "selector": {
+    "override_mode": {
+      "options": {
+        "temporary": "Temporary (astro program keeps control)",
+        "permanent": "Permanent (Home Assistant command sticks)"
+      }
+    }
+  }
+}
