@@ -1,3 +1,4 @@
 *.har
 __pycache__
 *.pyc
+backup.json

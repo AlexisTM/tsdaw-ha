@@ -36,6 +36,484 @@
         "temporary": "Temporary (astro program keeps control)",
         "permanent": "Permanent (Home Assistant command sticks)"
       }
+    },
+    "program_repeat": {
+      "options": {
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "yearly": "Yearly"
+      }
+    },
+    "program_action": {
+      "options": {
+        "on": "Switch on",
+        "off": "Switch off",
+        "pulse": "Pulse",
+        "cycle": "Cycle"
+      }
+    },
+    "weekday": {
+      "options": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      }
+    },
+    "cycle_start": {
+      "options": {
+        "start_on": "Start with on",
+        "start_off": "Start with off"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_mode": {
+        "name": "Active mode",
+        "state": {
+          "idle": "Idle",
+          "manual_temporary": "Manual (temporary)",
+          "manual_permanent": "Manual (permanent)",
+          "locked": "Locked",
+          "time_program": "Time program",
+          "astro_program": "Astro program",
+          "holiday": "Holiday",
+          "random_program": "Random program",
+          "manual_temporary_delayed": "Manual (temporary, timed)",
+          "manual_permanent_delayed": "Manual (permanent, timed)"
+        }
+      },
+      "relay_action": {
+        "name": "Relay action"
+      },
+      "operating_hours": {
+        "name": "Operating hours"
+      },
+      "relay_sunrise": {
+        "name": "Sunrise"
+      },
+      "relay_sunset": {
+        "name": "Sunset"
+      },
+      "next_program": {
+        "name": "Next program"
+      },
+      "last_program": {
+        "name": "Last program"
+      },
+      "time_programs": {
+        "name": "Time programs"
+      },
+      "sunrise": {
+        "name": "Sunrise (location)"
+      },
+      "sunset": {
+        "name": "Sunset (location)"
+      },
+      "holidays": {
+        "name": "Holidays"
+      },
+      "device_time": {
+        "name": "Device time"
+      },
+      "time_since_ntp_sync": {
+        "name": "Time since NTP sync"
+      },
+      "battery": {
+        "name": "Battery status"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi SSID"
+      },
+      "wifi_mode": {
+        "name": "Wi-Fi mode",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
+      },
+      "pin_mode": {
+        "name": "PIN protection",
+        "state": {
+          "inactive": "Inactive",
+          "device": "Device",
+          "device_and_web": "Device and web",
+          "web": "Web"
+        }
+      },
+      "ip_address": {
+        "name": "IP address"
+      },
+      "mdns_hostname": {
+        "name": "mDNS hostname"
+      },
+      "subnet_mask": {
+        "name": "Subnet mask"
+      },
+      "gateway": {
+        "name": "Gateway"
+      },
+      "dns1": {
+        "name": "DNS 1"
+      },
+      "dns2": {
+        "name": "DNS 2"
+      },
+      "cloud_domain": {
+        "name": "Cloud domain"
+      },
+      "cloud_port": {
+        "name": "Cloud port"
+      },
+      "astro_country": {
+        "name": "Astro country index"
+      },
+      "astro_province": {
+        "name": "Astro province index"
+      },
+      "astro_city": {
+        "name": "Astro city index"
+      },
+      "timezone_city": {
+        "name": "Timezone city index"
+      },
+      "date_format": {
+        "name": "Date format index"
+      },
+      "backlight": {
+        "name": "Backlight"
+      }
+    },
+    "binary_sensor": {
+      "time_set": {
+        "name": "Time set"
+      },
+      "device_configured": {
+        "name": "Configured"
+      },
+      "wifi_client": {
+        "name": "Wi-Fi client"
+      },
+      "cloud_enabled": {
+        "name": "Cloud enabled"
+      },
+      "cloud_connected": {
+        "name": "Cloud"
+      }
+    },
+    "switch": {
+      "sunset_monday": {
+        "name": "Sunset Monday"
+      },
+      "sunset_tuesday": {
+        "name": "Sunset Tuesday"
+      },
+      "sunset_wednesday": {
+        "name": "Sunset Wednesday"
+      },
+      "sunset_thursday": {
+        "name": "Sunset Thursday"
+      },
+      "sunset_friday": {
+        "name": "Sunset Friday"
+      },
+      "sunset_saturday": {
+        "name": "Sunset Saturday"
+      },
+      "sunset_sunday": {
+        "name": "Sunset Sunday"
+      },
+      "sunrise_monday": {
+        "name": "Sunrise Monday"
+      },
+      "sunrise_tuesday": {
+        "name": "Sunrise Tuesday"
+      },
+      "sunrise_wednesday": {
+        "name": "Sunrise Wednesday"
+      },
+      "sunrise_thursday": {
+        "name": "Sunrise Thursday"
+      },
+      "sunrise_friday": {
+        "name": "Sunrise Friday"
+      },
+      "sunrise_saturday": {
+        "name": "Sunrise Saturday"
+      },
+      "sunrise_sunday": {
+        "name": "Sunrise Sunday"
+      },
+      "night_interruption": {
+        "name": "Night interruption"
+      }
+    },
+    "select": {
+      "relay_mode": {
+        "name": "Mode",
+        "state": {
+          "time_program": "Time program",
+          "holiday_time_program": "Holiday + time program",
+          "astro_time_program": "Astro program",
+          "holiday_astro_time_program": "Holiday + astro program",
+          "random_program": "Random program",
+          "locked": "Locked"
+        }
+      },
+      "locked_state": {
+        "name": "Locked output",
+        "state": {
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      "sunset_action": {
+        "name": "Sunset action",
+        "state": {
+          "on": "Switch on",
+          "off": "Switch off",
+          "inactive": "Inactive"
+        }
+      },
+      "sunrise_action": {
+        "name": "Sunrise action",
+        "state": {
+          "on": "Switch on",
+          "off": "Switch off",
+          "inactive": "Inactive"
+        }
+      },
+      "astro_output": {
+        "name": "Astro output",
+        "state": {
+          "on_off": "On/off",
+          "pulse": "Pulse",
+          "cycle": "Cycle"
+        }
+      },
+      "astro_cycle_start": {
+        "name": "Astro cycle start",
+        "state": {
+          "start_on": "Start with on",
+          "start_off": "Start with off"
+        }
+      },
+      "location_source": {
+        "name": "Location source",
+        "state": {
+          "city_list": "City list",
+          "coordinates": "Coordinates"
+        }
+      },
+      "time_format": {
+        "name": "Time format",
+        "state": {
+          "24h": "24 h",
+          "12h": "12 h"
+        }
+      },
+      "first_day_of_week": {
+        "name": "First day of week",
+        "state": {
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        }
+      },
+      "summer_time": {
+        "name": "Daylight saving",
+        "state": {
+          "auto": "Automatic",
+          "off": "Off"
+        }
+      },
+      "timezone_region": {
+        "name": "Timezone region",
+        "state": {
+          "africa": "Africa",
+          "america": "America",
+          "antarctica": "Antarctica",
+          "arctic": "Arctic",
+          "asia": "Asia",
+          "atlantic": "Atlantic",
+          "australia": "Australia",
+          "europe": "Europe",
+          "indian": "Indian",
+          "pacific": "Pacific",
+          "etc": "Etc (GMT/UTC)"
+        }
+      },
+      "language": {
+        "name": "Language",
+        "state": {
+          "en": "English",
+          "cs": "Čeština",
+          "ru": "Русский",
+          "hu": "Magyar",
+          "es": "Español",
+          "pl": "Polski",
+          "sk": "Slovenčina",
+          "de": "Deutsch",
+          "bg": "Български",
+          "uk": "Українська",
+          "hr": "Hrvatski",
+          "sl": "Slovenščina",
+          "sr": "Srpski",
+          "fr": "Français",
+          "nl": "Nederlands"
+        }
+      }
+    },
+    "number": {
+      "sunset_offset": {
+        "name": "Sunset offset"
+      },
+      "sunrise_offset": {
+        "name": "Sunrise offset"
+      },
+      "astro_pulse": {
+        "name": "Astro pulse length"
+      },
+      "astro_cycle_on": {
+        "name": "Astro cycle on time"
+      },
+      "astro_cycle_off": {
+        "name": "Astro cycle off time"
+      },
+      "night_interruption_off_duration": {
+        "name": "Night interruption off duration"
+      },
+      "night_interruption_on_duration": {
+        "name": "Night interruption on duration"
+      },
+      "ntp_update_interval": {
+        "name": "NTP update interval"
+      },
+      "time_correction": {
+        "name": "Time correction"
+      },
+      "latitude": {
+        "name": "Latitude"
+      },
+      "longitude": {
+        "name": "Longitude"
+      }
+    },
+    "text": {
+      "name": {
+        "name": "Name"
+      },
+      "ntp_server": {
+        "name": "NTP server"
+      }
+    },
+    "time": {
+      "night_interruption_off": {
+        "name": "Night interruption off time"
+      },
+      "night_interruption_on": {
+        "name": "Night interruption on time"
+      }
+    }
+  },
+  "services": {
+    "save_program": {
+      "name": "Save time program",
+      "description": "Adds a time program, or replaces the one with the given program id.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "A relay device, or the TSDAW device together with a channel."
+        },
+        "channel": {
+          "name": "Channel",
+          "description": "Relay number, only needed when the device is the TSDAW itself."
+        },
+        "program_id": {
+          "name": "Program id",
+          "description": "0 adds a new program; otherwise the position in the device's program list (see the Time programs sensor attributes)."
+        },
+        "repeat": {
+          "name": "Repeat",
+          "description": "Daily, weekly (pick weekdays) or yearly (pick a date)."
+        },
+        "action": {
+          "name": "Action",
+          "description": "What the relay does when the program fires."
+        },
+        "time": {
+          "name": "Time",
+          "description": "Start time."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Start date for yearly programs. Defaults to today."
+        },
+        "every_year": {
+          "name": "Every year",
+          "description": "Yearly program repeats on the same date every year."
+        },
+        "weekdays": {
+          "name": "Weekdays",
+          "description": "Days a weekly program fires on."
+        },
+        "pulse": {
+          "name": "Pulse length",
+          "description": "Seconds, for the pulse action."
+        },
+        "cycle_on": {
+          "name": "Cycle on time",
+          "description": "For the cycle action, 1-120."
+        },
+        "cycle_off": {
+          "name": "Cycle off time",
+          "description": "For the cycle action, 1-120."
+        },
+        "cycle_start": {
+          "name": "Cycle start",
+          "description": "Whether a cycle starts with the relay on or off."
+        }
+      }
+    },
+    "delete_program": {
+      "name": "Delete time program",
+      "description": "Deletes one time program by its position in the device's program list.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "A relay device, or the TSDAW device together with a channel."
+        },
+        "channel": {
+          "name": "Channel",
+          "description": "Relay number, only needed when the device is the TSDAW itself."
+        },
+        "program_id": {
+          "name": "Program id",
+          "description": "Position in the device's program list (see the Time programs sensor attributes)."
+        }
+      }
+    },
+    "delete_all_programs": {
+      "name": "Delete all time programs",
+      "description": "Deletes every time program on the device, for both relays.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "A relay device, or the TSDAW device together with a channel."
+        },
+        "channel": {
+          "name": "Channel",
+          "description": "Relay number, only needed when the device is the TSDAW itself."
+        }
+      }
     }
   }
 }

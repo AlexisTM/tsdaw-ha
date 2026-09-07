@@ -1,0 +1,118 @@
+save_program:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: teco_tsdaw
+    channel:
+      selector:
+        number:
+          min: 1
+          max: 2
+          mode: box
+    program_id:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 99
+          mode: box
+    repeat:
+      required: true
+      default: daily
+      selector:
+        select:
+          translation_key: program_repeat
+          options:
+            - daily
+            - weekly
+            - yearly
+    action:
+      required: true
+      default: "on"
+      selector:
+        select:
+          translation_key: program_action
+          options:
+            - "on"
+            - "off"
+            - pulse
+            - cycle
+    time:
+      required: true
+      selector:
+        time:
+    date:
+      selector:
+        date:
+    every_year:
+      default: false
+      selector:
+        boolean:
+    weekdays:
+      selector:
+        select:
+          multiple: true
+          translation_key: weekday
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    pulse:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 432000
+          unit_of_measurement: s
+          mode: box
+    cycle_on:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 120
+          mode: box
+    cycle_off:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 120
+          mode: box
+    cycle_start:
+      default: start_on
+      selector:
+        select:
+          translation_key: cycle_start
+          options:
+            - start_on
+            - start_off
+
+delete_program:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: teco_tsdaw
+    program_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+
+delete_all_programs:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: teco_tsdaw
