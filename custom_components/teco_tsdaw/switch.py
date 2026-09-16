@@ -1,52 +1,18 @@
-"""Relay and boolean-setting switches for the TECO TSDAW."""
+"""Relay switches for the TECO TSDAW."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Any
 
-from homeassistant.components.switch import (
-    SwitchDeviceClass,
-    SwitchEntity,
-    SwitchEntityDescription,
-)
-from homeassistant.const import EntityCategory
+from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .api import TsdawError
-from .const import (
-    CONF_OVERRIDE_MODE,
-    DEFAULT_OVERRIDE_MODE,
-    OVERRIDE_PERMANENT,
-    RELAYS,
-    WEEKDAYS,
-)
+from .const import CONF_OVERRIDE_MODE, DEFAULT_OVERRIDE_MODE, OVERRIDE_PERMANENT, RELAYS
 from .coordinator import TsdawConfigEntry, TsdawCoordinator
-from .entity import TsdawEntity, TsdawParamEntity, TsdawParamMixin, per_relay_entities
-
-
-@dataclass(frozen=True, kw_only=True)
-class TsdawSwitchDescription(TsdawParamMixin, SwitchEntityDescription):
-    pass
-
-
-def _config(key: str, param: str) -> TsdawSwitchDescription:
-    return TsdawSwitchDescription(
-        key=key,
-        param=param,
-        per_relay=True,
-        entity_category=EntityCategory.CONFIG,
-        device_class=SwitchDeviceClass.SWITCH,
-    )
-
-
-SETTING_SWITCHES: tuple[TsdawSwitchDescription, ...] = (
-    *[_config(f"sunset_{day}", f"astro_set_day{d}_R{{r}}") for d, day in enumerate(WEEKDAYS, 1)],
-    *[_config(f"sunrise_{day}", f"astro_rise_day{d}_R{{r}}") for d, day in enumerate(WEEKDAYS, 1)],
-    _config("night_interruption", "astro_intr_R{r}"),
-)
+from .entity import TsdawEntity
 
 
 async def async_setup_entry(
@@ -55,12 +21,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(
-        [
-            *(TsdawRelaySwitch(coordinator, relay) for relay in RELAYS),
-            *per_relay_entities(coordinator, SETTING_SWITCHES, TsdawSettingSwitch, RELAYS),
-        ]
-    )
+    async_add_entities(TsdawRelaySwitch(coordinator, relay) for relay in RELAYS)
 
 
 class TsdawRelaySwitch(TsdawEntity, SwitchEntity):
@@ -102,22 +63,3 @@ class TsdawRelaySwitch(TsdawEntity, SwitchEntity):
         finally:
             # refresh even on failure so we show the real state
             await self.coordinator.async_request_refresh()
-
-
-class TsdawSettingSwitch(TsdawParamEntity, SwitchEntity):
-    """A true/false device setting."""
-
-    entity_description: TsdawSwitchDescription
-
-    @property
-    def is_on(self) -> bool | None:
-        raw = self.raw_value
-        if raw is None:
-            return None
-        return raw.lower() == "true"
-
-    async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.async_write_param("true")
-
-    async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.async_write_param("false")

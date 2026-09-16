@@ -21,46 +21,59 @@ Then enter the device IP.
 
 ## Devices and entities
 
-One HA device for the TSDAW general infos, and one per relay. The default name
-is `TECO TSDAW (<ip>) - Relay X` and can be changed in that unit.
+One HA device for the TSDAW general infos, and one per relay. Relay devices
+take the relay label set on the device, falling back to
+`TECO TSDAW (<ip>) - Relay X`.
 
 Per relay (on the relay child device):
 
-| entity                                                                                                        | source                                                                                       | writes        |
-| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------- |
-| switch (named after the relay)                                                                                | `/get_manual` state                                                                          | `/set_manual` |
-| text `Name`                                                                                                   | `label_R<n>`                                                                                 | yes           |
-| sensor `Active mode` (enum, see below)                                                                        | `/get_manual` mode, `mode_active_R<n>`                                                       |               |
-| select `Mode`                                                                                                 | `mode_R<n>`                                                                                  | yes           |
-| select `Locked output`                                                                                        | `mode_manual_R<n>`                                                                           | yes           |
-| select `Sunset action` / `Sunrise action`                                                                     | `astro_set_mode_R<n>` / `astro_rise_mode_R<n>`                                               | yes           |
-| switch `Sunset <weekday>` x7, `Sunrise <weekday>` x7                                                          | `astro_set_day<d>_R<n>` / `astro_rise_day<d>_R<n>`                                           | yes           |
-| number `Sunset offset` / `Sunrise offset` (min)                                                               | `sunset_offset_R<n>` / `sunrise_offset_R<n>`                                                 | yes           |
-| select `Astro output`, number `Astro pulse length` (s), `Astro cycle on/off time`, select `Astro cycle start` | `astro_output_R<n>`, `astro_pulse_R<n>`, `astro_cycle_on/off_R<n>`, `astro_cycle_start_R<n>` | yes           |
-| switch `Night interruption`, time `... off time` / `... on time`, number `... off/on duration`                | `astro_intr_*_R<n>`                                                                          | yes           |
-| sensor `Sunrise` / `Sunset` (timestamps, with the relay offsets)                                              | `/get_astro`                                                                                 |               |
-| sensor `Next program` / `Last program` (timestamps, full list in attributes)                                  | `/get_program_schedule`, `/get_program_history`                                              |               |
-| sensor `Time programs` (count, list in attributes)                                                            | `/get_time_programs`                                                                         |               |
-| sensor `Operating hours`, `Relay action` (diagnostic)                                                         | `op_hours_R<n>`, `relay_action_R<n>`                                                         |               |
+| entity                                                                                                  | source                                          | writes        |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------- |
+| switch (named after the relay)                                                                          | `/get_manual` state                             | `/set_manual` |
+| sensor `Active mode` (enum, see below)                                                                  | `/get_manual` mode, `mode_active_R<n>`          |               |
+| select `Mode`                                                                                           | `mode_R<n>`                                     | yes           |
+| sensor `Next program` / `Last program` (timestamps; `action`, `time`, `repeat` and the full list as attributes) | `/get_program_schedule`, `/get_program_history` |               |
+| sensor `Next program action` / `Last program action` (enum: on, off, pulse, cycle)                      | same                                            |               |
+| sensor `Time programs` (count, list in attributes)                                                      | `/get_time_programs`                            |               |
+| sensor `Sunrise` / `Sunset` (timestamps, with the relay offsets)                                        | `/get_astro`                                    |               |
+| sensor `Operating hours`, `Relay action` (diagnostic)                                                   | `op_hours_R<n>`, `relay_action_R<n>`            |               |
 
 Device level:
 
-| entity                                                                                                                                                                                                                      | source                                                                         | writes |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------ |
-| sensor `Sunrise (location)` / `Sunset (location)`                                                                                                                                                                           | `/get_astro`                                                                   |        |
-| sensor `Holidays` (count, list in attributes)                                                                                                                                                                               | `/get_holidays`                                                                |        |
-| select `Location source`, number `Latitude` / `Longitude`                                                                                                                                                                   | `location`, `latitude`, `longitude`                                            | yes    |
-| select `Time format`, `First day of week`, `Daylight saving`, `Timezone region`, `Language`                                                                                                                                 | `time_form`, `first_day_of_week`, `summer_time`, `timezone_region`, `language` | yes    |
-| text `NTP server`, number `NTP update interval` (min), `Time correction`                                                                                                                                                    | `ntp_server`, `ntp_time_update`, `time_correction`                             | yes    |
-| diagnostics: `Device time`, `Time since NTP sync`, `Battery status`, `Wi-Fi SSID`, `Wi-Fi mode`, `PIN protection`, `IP address`, `mDNS hostname`, binary `Time set`, `Configured`, `Wi-Fi client`, `Cloud enabled`, `Cloud` | `/get_params`                                                                  |        |
-| disabled by default: subnet mask, gateway, DNS, cloud domain/port, astro country/province/city index, timezone city index, date format index, backlight                                                                     | `/get_params`                                                                  |        |
+| entity                                                                                                                                                                                                                      | source       | writes |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------ |
+| sensor `Sunrise (location)` / `Sunset (location)`                                                                                                                                                                           | `/get_astro` |        |
+| sensor `Holidays` (count, list in attributes)                                                                                                                                                                               | `/get_holidays` |     |
+| diagnostics: `Device time`, `Time since NTP sync`, `Battery status`, `Wi-Fi SSID`, `Wi-Fi mode`, `PIN protection`, `IP address`, `mDNS hostname`, binary `Time set`, `Configured`, `Wi-Fi client`, `Cloud enabled`, `Cloud` | `/get_params` |       |
+| disabled by default: subnet mask, gateway, DNS, cloud domain/port, astro country/province/city index, timezone city index, date format index, backlight                                                                     | `/get_params` |       |
 
 Firmware version, serial (`sht_hostname`) and MAC land in the device info.
 The HA diagnostics download contains every value of the last poll.
 
-Only the essentials are enabled by default: the relay switch, `Name`,
-`Active mode`, `Mode`, `Next program` and `Time programs`. Everything else is
-created disabled; enable what you need from the device page.
+Enabled by default: the relay switch, `Active mode`, `Mode`, `Next program`,
+`Next program action` and `Time programs`. Everything else is created
+disabled; enable what you need from the device page.
+
+## Settings
+
+The device's own settings are not entities. They live in the integration's
+**Configure** dialog (Settings > Devices & services > TECO TSDAW > Configure),
+which opens a menu:
+
+- **Home Assistant behavior**: override mode, `temporary` (default, the astro
+  program may switch the relay again later) or `permanent` (the HA command
+  sticks until cleared on the device). The only setting stored in HA.
+- **Device**: language; location source, latitude, longitude; time format,
+  first day of week, daylight saving, timezone region, time correction; NTP
+  server and update interval.
+- **<relay name>**, one menu entry per relay: name, output while locked;
+  astro program (sunset and sunrise action, weekdays, offsets); astro output
+  (type, pulse length, cycle on/off time and start); night interruption
+  (enabled, off/on time and duration).
+
+Device and relay forms are pre-filled from a fresh `/get_params` read. Only
+the fields you changed are sent, in one `/set_params` call. Upgrading from
+0.2 removes the old setting entities from the registry.
 
 ## Time programs
 
@@ -89,16 +102,11 @@ data:
   weekdays: [monday, tuesday, wednesday, thursday, friday]
 ```
 
-## Options
-
-Override mode: `temporary` (default, astro program may switch again later)
-or `permanent` (HA command sticks).
-
 ## Protocol
 
 - `POST /get_params`, body `names=a;b;c;` -> json of strings. Full name list below.
 - `POST /set_params`, form fields `name=value` -> empty. One or more params per
-  call; this is how every writable entity above is set (e.g. `label_R1=Boiler`).
+  call; this is how the Configure dialog and the `Mode` select write (e.g. `label_R1=Boiler`).
 - `GET /get_manual` -> `ON,4,0;OFF,0,0`: per channel `state,mode,action[,elapsed,duration]`.
   `mode` is the active-mode enum below; the two extra fields appear while a
   timed manual override runs.

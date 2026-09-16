@@ -84,12 +84,6 @@ async def test_api_information_is_exposed(
     get = lambda platform, key: hass.states.get(entity_id(hass, entry, platform, key))
 
     assert get("select", "mode_R2").state == "astro_time_program"
-    assert get("select", "language").state == "fr"
-    assert get("select", "timezone_region").state == "europe"
-    assert get("number", "sunrise_offset_R1").state == "-30"
-    assert get("number", "latitude").state == "50.85"
-    assert get("time", "astro_intr_toff_R1").state == "23:30:00"
-    assert get("text", "label_R1").state == LABEL_R1
     assert get("binary_sensor", "time_set").state == STATE_ON
     assert get("binary_sensor", "cloud_connected").state == STATE_OFF
     assert get("sensor", "op_hours_R1").state == "852"
@@ -100,6 +94,8 @@ async def test_api_information_is_exposed(
     assert local(get("sensor", "current_time").state) == "2026-09-07 15:27"
     next_program = get("sensor", "next_program_R1")
     assert local(next_program.state) == "2026-09-07 16:00"
+    assert next_program.attributes["action"] == "off"
+    assert next_program.attributes["time"] == "16:00"
     assert next_program.attributes["programs"][0] == {
         "id": 1, "repeat": "daily", "action": "off", "channel": 1,
         "time": "16:00", "date": "2026-09-07",
@@ -115,21 +111,18 @@ async def test_api_information_is_exposed(
         "program_id": 3, "repeat": "weekly", "action": "off", "channel": 2,
         "time": "03:00", "weekdays": ["monday", "sunday"],
     }]
-    assert local(get("sensor", "last_program_R1").state) == "2026-09-07 13:30"
+    assert get("sensor", "next_program_action_R1").state == "off"
+    assert get("sensor", "next_program_action_R1").attributes["device_class"] == "enum"
+    assert get("sensor", "next_program_action_R2").state == "unknown"
+    last_program = get("sensor", "last_program_R1")
+    assert local(last_program.state) == "2026-09-07 13:30"
+    assert last_program.attributes["action"] == "on"
+    assert get("sensor", "last_program_action_R1").state == "on"
     assert get("sensor", "holidays").state == "0"
 
 
-async def test_writes_go_through_set_params(
-    hass: HomeAssistant, mock_client, all_entities_enabled
-) -> None:
+async def test_controls_write_to_the_device(hass: HomeAssistant, mock_client) -> None:
     entry = await setup_entry(hass)
-
-    await hass.services.async_call(
-        "text", "set_value",
-        {"entity_id": entity_id(hass, entry, "text", "label_R1"), "value": "Boiler"},
-        blocking=True,
-    )
-    mock_client.async_set_params.assert_awaited_with({"label_R1": "Boiler"})
 
     await hass.services.async_call(
         "select", "select_option",
@@ -137,27 +130,6 @@ async def test_writes_go_through_set_params(
         blocking=True,
     )
     mock_client.async_set_params.assert_awaited_with({"mode_R1": "6"})
-
-    await hass.services.async_call(
-        "number", "set_value",
-        {"entity_id": entity_id(hass, entry, "number", "sunset_offset_R1"), "value": -15},
-        blocking=True,
-    )
-    mock_client.async_set_params.assert_awaited_with({"sunset_offset_R1": "-15"})
-
-    await hass.services.async_call(
-        "switch", "turn_off",
-        {"entity_id": entity_id(hass, entry, "switch", "astro_set_day1_R1")},
-        blocking=True,
-    )
-    mock_client.async_set_params.assert_awaited_with({"astro_set_day1_R1": "false"})
-
-    await hass.services.async_call(
-        "time", "set_value",
-        {"entity_id": entity_id(hass, entry, "time", "astro_intr_ton_R1"), "time": "06:15:00"},
-        blocking=True,
-    )
-    mock_client.async_set_params.assert_awaited_with({"astro_intr_ton_R1": "06:15"})
 
     await hass.services.async_call(
         "switch", "turn_off",
@@ -182,7 +154,6 @@ async def test_label_change_renames_relay_device(
     registry = dr.async_get(hass)
     relay1 = registry.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}_relay_1")})
     assert relay1.name == "Boiler"
-    assert hass.states.get(entity_id(hass, entry, "text", "label_R1")).state == "Boiler"
 
 
 async def test_unlabelled_relay_falls_back_to_entry_title(
@@ -207,13 +178,43 @@ async def test_only_essentials_enabled_by_default(hass: HomeAssistant, mock_clie
 
     enabled = sorted(e.unique_id.removeprefix(f"{entry.entry_id}_") for e in entries if not e.disabled)
     assert enabled == [
-        "label_R1", "label_R2",
         "mode_R1", "mode_R2",
         "mode_active_R1", "mode_active_R2",
         "next_program_R1", "next_program_R2",
+        "next_program_action_R1", "next_program_action_R2",
         "relay_1", "relay_2",
         "time_programs_R1", "time_programs_R2",
     ]
     disabled = [e for e in entries if e.disabled]
-    assert len(disabled) > 90
+    assert len(disabled) > 30
     assert all(e.disabled_by is er.RegistryEntryDisabler.INTEGRATION for e in disabled)
+    # settings live in the Configure dialog, not as entities
+    assert not any(e.domain in ("number", "text", "time") for e in entries)
+    assert not any(e.domain == "switch" and "astro" in e.unique_id for e in entries)
+
+
+async def test_retired_setting_entities_are_removed(hass: HomeAssistant, mock_client) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={CONF_HOST: "192.168.178.81"}, title="TECO TSDAW (test)"
+    )
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    stale = [
+        registry.async_get_or_create(domain, DOMAIN, f"{entry.entry_id}_{key}", config_entry=entry).entity_id
+        for domain, key in (
+            ("number", "sunset_offset_R1"),
+            ("text", "label_R1"),
+            ("time", "astro_intr_ton_R1"),
+            ("switch", "astro_set_day1_R1"),
+            ("select", "language"),
+        )
+    ]
+    kept = registry.async_get_or_create(
+        "select", DOMAIN, f"{entry.entry_id}_mode_R1", config_entry=entry
+    ).entity_id
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert all(registry.async_get(e) is None for e in stale)
+    assert registry.async_get(kept) is not None

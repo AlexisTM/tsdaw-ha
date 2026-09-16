@@ -20,14 +20,128 @@
   "options": {
     "step": {
       "init": {
-        "title": "Manual override behavior",
+        "title": "TECO TSDAW settings",
+        "description": "Device and relay settings are written straight to the switch.",
+        "menu_options": {
+          "integration": "Home Assistant behavior",
+          "device": "Device",
+          "relay_1": "{relay_1}",
+          "relay_2": "{relay_2}"
+        },
+        "menu_option_descriptions": {
+          "integration": "How relay switches from Home Assistant interact with the programs",
+          "device": "Language, location, clock and NTP",
+          "relay_1": "Relay 1: name, astro program, output, night interruption",
+          "relay_2": "Relay 2: name, astro program, output, night interruption"
+        }
+      },
+      "integration": {
+        "title": "Home Assistant behavior",
         "data": {
           "override_mode": "Override mode"
         },
         "data_description": {
           "override_mode": "Temporary: the device's astro/auto program may change the relay again later. Permanent: switching from Home Assistant sticks until the override is cleared on the device."
         }
+      },
+      "device": {
+        "title": "Device settings",
+        "data": {
+          "language": "Language"
+        },
+        "data_description": {
+          "language": "Language of the device display and web UI."
+        },
+        "sections": {
+          "location": {
+            "name": "Location",
+            "description": "Where the sunrise and sunset times are computed for.",
+            "data": {
+              "location_source": "Source",
+              "latitude": "Latitude",
+              "longitude": "Longitude"
+            },
+            "data_description": {
+              "location_source": "City list uses the city picked on the device; coordinates use the latitude and longitude below."
+            }
+          },
+          "clock": {
+            "name": "Clock",
+            "data": {
+              "time_format": "Time format",
+              "first_day_of_week": "First day of week",
+              "summer_time": "Daylight saving",
+              "timezone_region": "Timezone region",
+              "time_correction": "Time correction"
+            }
+          },
+          "ntp": {
+            "name": "NTP",
+            "data": {
+              "ntp_server": "NTP server",
+              "ntp_update_interval": "Update interval"
+            }
+          }
+        }
+      },
+      "relay": {
+        "title": "{relay}",
+        "data": {
+          "name": "Name",
+          "locked_state": "Output while locked"
+        },
+        "data_description": {
+          "name": "Shown on the device and used as the Home Assistant device name.",
+          "locked_state": "State the relay holds when its mode is set to Locked."
+        },
+        "sections": {
+          "astro": {
+            "name": "Astro program",
+            "description": "What the relay does at sunset and sunrise. Offsets shift the event, negative is earlier.",
+            "data": {
+              "sunset_action": "At sunset",
+              "sunset_days": "Sunset days",
+              "sunset_offset": "Sunset offset",
+              "sunrise_action": "At sunrise",
+              "sunrise_days": "Sunrise days",
+              "sunrise_offset": "Sunrise offset"
+            }
+          },
+          "output": {
+            "name": "Astro output",
+            "description": "How the relay switches when the astro program fires.",
+            "data": {
+              "astro_output": "Output type",
+              "astro_pulse": "Pulse length",
+              "astro_cycle_on": "Cycle on time",
+              "astro_cycle_off": "Cycle off time",
+              "astro_cycle_start": "Cycle start"
+            },
+            "data_description": {
+              "astro_pulse": "Only used by the pulse output.",
+              "astro_cycle_on": "Only used by the cycle output.",
+              "astro_cycle_off": "Only used by the cycle output."
+            }
+          },
+          "night": {
+            "name": "Night interruption",
+            "description": "Switch the relay off for part of the night while the astro program has it on.",
+            "data": {
+              "night_interruption": "Enabled",
+              "off_time": "Off time",
+              "off_duration": "Off duration",
+              "on_time": "On time",
+              "on_duration": "On duration"
+            }
+          }
+        }
       }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the device, nothing was changed"
+    },
+    "abort": {
+      "cannot_connect": "Failed to connect to the device"
     }
   },
   "selector": {
@@ -68,6 +182,78 @@
         "start_on": "Start with on",
         "start_off": "Start with off"
       }
+    },
+    "location_source": {
+      "options": {
+        "city_list": "City list",
+        "coordinates": "Coordinates"
+      }
+    },
+    "time_format": {
+      "options": {
+        "24h": "24 h",
+        "12h": "12 h"
+      }
+    },
+    "summer_time": {
+      "options": {
+        "auto": "Automatic",
+        "off": "Off"
+      }
+    },
+    "timezone_region": {
+      "options": {
+        "africa": "Africa",
+        "america": "America",
+        "antarctica": "Antarctica",
+        "arctic": "Arctic",
+        "asia": "Asia",
+        "atlantic": "Atlantic",
+        "australia": "Australia",
+        "europe": "Europe",
+        "indian": "Indian",
+        "pacific": "Pacific",
+        "etc": "Etc (GMT/UTC)"
+      }
+    },
+    "language": {
+      "options": {
+        "en": "English",
+        "cs": "Čeština",
+        "ru": "Русский",
+        "hu": "Magyar",
+        "es": "Español",
+        "pl": "Polski",
+        "sk": "Slovenčina",
+        "de": "Deutsch",
+        "bg": "Български",
+        "uk": "Українська",
+        "hr": "Hrvatski",
+        "sl": "Slovenščina",
+        "sr": "Srpski",
+        "fr": "Français",
+        "nl": "Nederlands"
+      }
+    },
+    "locked_state": {
+      "options": {
+        "off": "Off",
+        "on": "On"
+      }
+    },
+    "astro_action": {
+      "options": {
+        "on": "Switch on",
+        "off": "Switch off",
+        "inactive": "Inactive"
+      }
+    },
+    "astro_output": {
+      "options": {
+        "on_off": "On/off",
+        "pulse": "Pulse",
+        "cycle": "Cycle"
+      }
     }
   },
   "entity": {
@@ -102,8 +288,26 @@
       "next_program": {
         "name": "Next program"
       },
+      "next_program_action": {
+        "name": "Next program action",
+        "state": {
+          "on": "Switch on",
+          "off": "Switch off",
+          "pulse": "Pulse",
+          "cycle": "Cycle"
+        }
+      },
       "last_program": {
         "name": "Last program"
+      },
+      "last_program_action": {
+        "name": "Last program action",
+        "state": {
+          "on": "Switch on",
+          "off": "Switch off",
+          "pulse": "Pulse",
+          "cycle": "Cycle"
+        }
       },
       "time_programs": {
         "name": "Time programs"
@@ -205,53 +409,6 @@
         "name": "Cloud"
       }
     },
-    "switch": {
-      "sunset_monday": {
-        "name": "Sunset Monday"
-      },
-      "sunset_tuesday": {
-        "name": "Sunset Tuesday"
-      },
-      "sunset_wednesday": {
-        "name": "Sunset Wednesday"
-      },
-      "sunset_thursday": {
-        "name": "Sunset Thursday"
-      },
-      "sunset_friday": {
-        "name": "Sunset Friday"
-      },
-      "sunset_saturday": {
-        "name": "Sunset Saturday"
-      },
-      "sunset_sunday": {
-        "name": "Sunset Sunday"
-      },
-      "sunrise_monday": {
-        "name": "Sunrise Monday"
-      },
-      "sunrise_tuesday": {
-        "name": "Sunrise Tuesday"
-      },
-      "sunrise_wednesday": {
-        "name": "Sunrise Wednesday"
-      },
-      "sunrise_thursday": {
-        "name": "Sunrise Thursday"
-      },
-      "sunrise_friday": {
-        "name": "Sunrise Friday"
-      },
-      "sunrise_saturday": {
-        "name": "Sunrise Saturday"
-      },
-      "sunrise_sunday": {
-        "name": "Sunrise Sunday"
-      },
-      "night_interruption": {
-        "name": "Night interruption"
-      }
-    },
     "select": {
       "relay_mode": {
         "name": "Mode",
@@ -263,164 +420,6 @@
           "random_program": "Random program",
           "locked": "Locked"
         }
-      },
-      "locked_state": {
-        "name": "Locked output",
-        "state": {
-          "off": "Off",
-          "on": "On"
-        }
-      },
-      "sunset_action": {
-        "name": "Sunset action",
-        "state": {
-          "on": "Switch on",
-          "off": "Switch off",
-          "inactive": "Inactive"
-        }
-      },
-      "sunrise_action": {
-        "name": "Sunrise action",
-        "state": {
-          "on": "Switch on",
-          "off": "Switch off",
-          "inactive": "Inactive"
-        }
-      },
-      "astro_output": {
-        "name": "Astro output",
-        "state": {
-          "on_off": "On/off",
-          "pulse": "Pulse",
-          "cycle": "Cycle"
-        }
-      },
-      "astro_cycle_start": {
-        "name": "Astro cycle start",
-        "state": {
-          "start_on": "Start with on",
-          "start_off": "Start with off"
-        }
-      },
-      "location_source": {
-        "name": "Location source",
-        "state": {
-          "city_list": "City list",
-          "coordinates": "Coordinates"
-        }
-      },
-      "time_format": {
-        "name": "Time format",
-        "state": {
-          "24h": "24 h",
-          "12h": "12 h"
-        }
-      },
-      "first_day_of_week": {
-        "name": "First day of week",
-        "state": {
-          "monday": "Monday",
-          "tuesday": "Tuesday",
-          "wednesday": "Wednesday",
-          "thursday": "Thursday",
-          "friday": "Friday",
-          "saturday": "Saturday",
-          "sunday": "Sunday"
-        }
-      },
-      "summer_time": {
-        "name": "Daylight saving",
-        "state": {
-          "auto": "Automatic",
-          "off": "Off"
-        }
-      },
-      "timezone_region": {
-        "name": "Timezone region",
-        "state": {
-          "africa": "Africa",
-          "america": "America",
-          "antarctica": "Antarctica",
-          "arctic": "Arctic",
-          "asia": "Asia",
-          "atlantic": "Atlantic",
-          "australia": "Australia",
-          "europe": "Europe",
-          "indian": "Indian",
-          "pacific": "Pacific",
-          "etc": "Etc (GMT/UTC)"
-        }
-      },
-      "language": {
-        "name": "Language",
-        "state": {
-          "en": "English",
-          "cs": "Čeština",
-          "ru": "Русский",
-          "hu": "Magyar",
-          "es": "Español",
-          "pl": "Polski",
-          "sk": "Slovenčina",
-          "de": "Deutsch",
-          "bg": "Български",
-          "uk": "Українська",
-          "hr": "Hrvatski",
-          "sl": "Slovenščina",
-          "sr": "Srpski",
-          "fr": "Français",
-          "nl": "Nederlands"
-        }
-      }
-    },
-    "number": {
-      "sunset_offset": {
-        "name": "Sunset offset"
-      },
-      "sunrise_offset": {
-        "name": "Sunrise offset"
-      },
-      "astro_pulse": {
-        "name": "Astro pulse length"
-      },
-      "astro_cycle_on": {
-        "name": "Astro cycle on time"
-      },
-      "astro_cycle_off": {
-        "name": "Astro cycle off time"
-      },
-      "night_interruption_off_duration": {
-        "name": "Night interruption off duration"
-      },
-      "night_interruption_on_duration": {
-        "name": "Night interruption on duration"
-      },
-      "ntp_update_interval": {
-        "name": "NTP update interval"
-      },
-      "time_correction": {
-        "name": "Time correction"
-      },
-      "latitude": {
-        "name": "Latitude"
-      },
-      "longitude": {
-        "name": "Longitude"
-      }
-    },
-    "text": {
-      "name": {
-        "name": "Name"
-      },
-      "ntp_server": {
-        "name": "NTP server"
-      }
-    },
-    "time": {
-      "night_interruption_off": {
-        "name": "Night interruption off time"
-      },
-      "night_interruption_on": {
-        "name": "Night interruption on time"
       }
     }
   },

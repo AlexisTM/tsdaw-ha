@@ -71,6 +71,9 @@ def device_params() -> dict[str, str]:
             "astro_intr_ton_R1": "05:00",
             "op_hours_R1": "852",
             "ntp_server": "",
+            "ntp_time_update": "1440",
+            "astro_intr_doff_R1": "5",
+            "astro_intr_don_R1": "5",
         }
     )
     return params

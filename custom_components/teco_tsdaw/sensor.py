@@ -146,29 +146,57 @@ def _numbered_programs(data: TsdawData, relay: int | None) -> list[dict[str, Any
     return _relay_programs(numbered, relay)
 
 
+def _upcoming(data: TsdawData, relay: int | None) -> list[dict[str, Any]]:
+    """Scheduled runs of the relay, soonest first."""
+    entries = [e for e in _relay_programs(data.schedule, relay) if _program_datetime(e)]
+    entries.sort(key=_program_datetime)
+    return entries
+
+
+def _past(data: TsdawData, relay: int | None) -> list[dict[str, Any]]:
+    """Past runs of the relay, most recent first."""
+    entries = [e for e in _relay_programs(data.history, relay) if _program_datetime(e)]
+    entries.sort(key=_program_datetime, reverse=True)
+    return entries
+
+
+def _program_time(entries: list[dict[str, Any]]) -> datetime | None:
+    return _program_datetime(entries[0]) if entries else None
+
+
+def _program_action(entries: list[dict[str, Any]]) -> str | None:
+    return PROGRAM_ACTIONS.get(entries[0].get("action")) if entries else None
+
+
+def _run_attrs(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    # the first run flat (action, time, ...) so it's usable without digging
+    # into the list, then every run
+    first = _describe_program(entries[0]) if entries else {}
+    return {**first, "programs": [_describe_program(e) for e in entries]}
+
+
 def _next_program(data: TsdawData, raw: str | None, relay: int | None) -> datetime | None:
-    times = [t for e in _relay_programs(data.schedule, relay) if (t := _program_datetime(e))]
-    return min(times) if times else None
+    return _program_time(_upcoming(data, relay))
+
+
+def _next_program_action(data: TsdawData, raw: str | None, relay: int | None) -> str | None:
+    return _program_action(_upcoming(data, relay))
 
 
 def _next_program_attrs(data: TsdawData, relay: int | None) -> dict[str, Any]:
-    entries = _relay_programs(data.schedule, relay)
-    entries.sort(key=lambda e: _program_datetime(e) or datetime.max.replace(tzinfo=dt_util.UTC))
-    return {"programs": [_describe_program(e) for e in entries]}
+    return _run_attrs(_upcoming(data, relay))
 
 
 def _last_program(data: TsdawData, raw: str | None, relay: int | None) -> datetime | None:
-    times = [t for e in _relay_programs(data.history, relay) if (t := _program_datetime(e))]
-    return max(times) if times else None
+    return _program_time(_past(data, relay))
+
+
+def _last_program_action(data: TsdawData, raw: str | None, relay: int | None) -> str | None:
+    return _program_action(_past(data, relay))
 
 
 def _last_program_attrs(data: TsdawData, relay: int | None) -> dict[str, Any]:
-    entries = _relay_programs(data.history, relay)
-    entries.sort(
-        key=lambda e: _program_datetime(e) or datetime.min.replace(tzinfo=dt_util.UTC),
-        reverse=True,
-    )
-    return {"programs": [_describe_program(e) for e in entries]}
+    return _run_attrs(_past(data, relay))
 
 
 def _program_count(data: TsdawData, raw: str | None, relay: int | None) -> int:
@@ -244,11 +272,26 @@ SENSORS: tuple[TsdawSensorDescription, ...] = (
         attrs_fn=_next_program_attrs,
     ),
     TsdawSensorDescription(
+        key="next_program_action",
+        enabled=True,
+        per_relay=True,
+        device_class=SensorDeviceClass.ENUM,
+        options=list(PROGRAM_ACTIONS.values()),
+        value_fn=_next_program_action,
+    ),
+    TsdawSensorDescription(
         key="last_program",
         per_relay=True,
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=_last_program,
         attrs_fn=_last_program_attrs,
+    ),
+    TsdawSensorDescription(
+        key="last_program_action",
+        per_relay=True,
+        device_class=SensorDeviceClass.ENUM,
+        options=list(PROGRAM_ACTIONS.values()),
+        value_fn=_last_program_action,
     ),
     TsdawSensorDescription(
         key="time_programs",
